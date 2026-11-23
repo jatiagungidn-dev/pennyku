@@ -1,4 +1,3 @@
-import { env } from "../src/config/env";
 import { pool } from "../src/config/db";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";

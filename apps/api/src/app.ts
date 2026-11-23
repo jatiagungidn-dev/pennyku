@@ -5,6 +5,7 @@ import { pinoHttp } from "pino-http";
 import walletsRouter from "./modules/wallets/wallet.route.js";
 import categoriesRouter from "./modules/categories/category.route.js";
 import transactionsRouter from "./modules/transactions/transaction.route.js";
+import budgetsRouter from "./modules/budgets/budget.route.js";
 
 import { requireAuth } from "./middlewares/requireAuth.js";
 import { logger } from "./config/logger.js";
@@ -52,6 +53,7 @@ export function createApp(authMiddleware: RequestHandler = requireAuth) {
   app.use("/api/wallets", authMiddleware, walletsRouter);
   app.use("/api/categories", authMiddleware, categoriesRouter);
   app.use("/api/transactions", authMiddleware, transactionsRouter);
+  app.use("/api/budgets", authMiddleware, budgetsRouter);
 
   app.get("/", (_req, res) => {
     res.status(200).json({ status: "ok", service: "PennyKu" });
