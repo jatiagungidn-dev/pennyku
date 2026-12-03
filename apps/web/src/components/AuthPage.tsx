@@ -4,8 +4,24 @@ import Brand from "./Brand";
 
 type AuthMode = "login" | "signup";
 
+function getAuthErrorMessage(error: unknown, mode: AuthMode): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "message" in error &&
+    typeof error.message === "string" &&
+    error.message.trim()
+  ) {
+    return error.message;
+  }
+
+  return mode === "signup"
+    ? "Pendaftaran gagal. Periksa koneksi dan konfigurasi Neon Auth, lalu coba lagi."
+    : "Login gagal. Periksa koneksi dan konfigurasi Neon Auth, lalu coba lagi.";
+}
+
 export default function AuthPage() {
-  const [mode, setMode] = useState<AuthMode>("signup");
+  const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -27,7 +43,7 @@ export default function AuthPage() {
           : await authClient.signIn.email({ email, password });
 
       if (result.error) {
-        setMessage(result.error.message ?? "Autentikasi gagal.");
+        setMessage(getAuthErrorMessage(result.error, mode));
       } else {
         setSuccess(true);
         setMessage(
@@ -36,8 +52,8 @@ export default function AuthPage() {
             : "Login berhasil. Memuat dashboard...",
         );
       }
-    } catch {
-      setMessage("Terjadi kesalahan. Coba periksa koneksi dan Auth URL.");
+    } catch (error: unknown) {
+      setMessage(getAuthErrorMessage(error, mode));
     } finally {
       setLoading(false);
     }
@@ -46,6 +62,7 @@ export default function AuthPage() {
   function switchMode(nextMode: AuthMode) {
     setMode(nextMode);
     setMessage("");
+    setSuccess(false);
   }
 
   return (

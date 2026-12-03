@@ -8,7 +8,7 @@ async function startServer() {
   try {
     await pool.query("SELECT 1");
     console.log("PostgreSQL Neon is connected");
-    app.listen(port, () => {
+    return app.listen(port, () => {
       console.log(`PennyKu is listening on ${port}`);
     });
   } catch (err) {
@@ -17,4 +17,53 @@ async function startServer() {
   }
 }
 
-startServer();
+const server = await startServer();
+
+function closeServer(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    server.close((err) => {
+      if (err) {
+        reject(err);
+        return;
+      }
+      resolve();
+    });
+  });
+}
+
+let isShuttingDown = false;
+
+async function shutdown(signal: string): Promise<void> {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+
+  console.log(`Received ${signal}. Starting graceful shutdown...`);
+
+  const timeout = setTimeout(() => {
+    console.log("Timeout reached. Forcefully shutdown");
+    process.exit(1);
+  }, 10_000);
+
+  try {
+    await closeServer();
+    console.log("HTTP server closed.");
+
+    await pool.end();
+    console.log("Database connection closed.");
+
+    clearTimeout(timeout);
+    console.log("Graceful shutdown completed.");
+    process.exit(0);
+  } catch (err) {
+    clearTimeout(timeout);
+    console.error("Error during timeout:", err);
+    process.exit(1);
+  }
+}
+
+process.on("SIGTERM", () => {
+  void shutdown("SIGTERM");
+});
+process.on("SIGINT", () => {
+  void shutdown("SIGINT");
+});

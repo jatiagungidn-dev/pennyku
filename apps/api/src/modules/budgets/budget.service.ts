@@ -4,7 +4,12 @@ import { createBudgetSchema, budgetPeriodSchema } from "./budget.schema.js";
 
 export const budgetService = {
   async getAll(userId: string, query: unknown) {
-    const parsed = budgetPeriodSchema.safeParse(query);
+    const now = new Date();
+
+    const parsed = budgetPeriodSchema.safeParse({
+      month: (query as Record<string, unknown>)?.month ?? now.getMonth() + 1,
+      year: (query as Record<string, unknown>)?.year ?? now.getFullYear(),
+    });
 
     if (!parsed.success) {
       throw new AppError("Invalid budget period", 400, true, {

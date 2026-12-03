@@ -9,7 +9,7 @@ export const getBudgets: RequestHandler = async (req, res) => {
   const budgets = await budgetService.getAll(userId, req.query);
 
   req.log.info(
-    { userId, count: budgets.length },
+    { userId, count: budgets.length, data: budgets },
     "Budgets fetched successfully",
   );
 

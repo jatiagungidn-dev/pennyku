@@ -19,9 +19,16 @@ export const updateBudgetSchema = z.object({
     .max(99_999_999_999_999),
 });
 
+const now = new Date();
+
 export const budgetPeriodSchema = z.object({
-  month: z.coerce.number().int().min(1).max(12),
-  year: z.coerce.number().int().min(2000),
+  month: z.coerce
+    .number()
+    .int()
+    .min(1)
+    .max(12)
+    .default(now.getMonth() + 1),
+  year: z.coerce.number().int().min(2000).default(now.getFullYear()),
 });
 
 export type createBudgetInput = z.infer<typeof createBudgetSchema>;
