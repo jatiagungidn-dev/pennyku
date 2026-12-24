@@ -62,6 +62,7 @@ export default function TransactionForm({
   const [formError, setFormError] = useState("");
 
   const idempotencyKeyRef = useRef<string | null>(null);
+  const lastPayloadRef = useRef<string | null>(null);
 
   const filteredCategories = useMemo(
     () => categories.filter((category) => category.type === type),
@@ -74,7 +75,7 @@ export default function TransactionForm({
         const data = await getCategories();
         setCategories(data);
       } catch (err) {
-        onError(err instanceof Error ? err.message : "Gagal memuat kategori.");
+        onError(getApiErrorMessage(err));
       } finally {
         setCategoriesLoaded(true);
       }
@@ -139,9 +140,15 @@ export default function TransactionForm({
       if (initialTransaction) {
         saved = await updateTransaction(initialTransaction.id, input);
       } else {
-        const idempotencyKey = idempotencyKeyRef.current ?? crypto.randomUUID();
-        idempotencyKeyRef.current = idempotencyKey;
-        saved = await createTransaction(input, idempotencyKey);
+        const payloadSignature = JSON.stringify(input);
+        if (
+          !idempotencyKeyRef.current ||
+          lastPayloadRef.current !== payloadSignature
+        ) {
+          idempotencyKeyRef.current = crypto.randomUUID();
+          lastPayloadRef.current = payloadSignature;
+        }
+        saved = await createTransaction(input, idempotencyKeyRef.current);
       }
 
       const wallet = wallets.find((item) => item.id === saved.wallet_id);
@@ -164,6 +171,7 @@ export default function TransactionForm({
 
       if (!isEditing) {
         idempotencyKeyRef.current = null;
+        lastPayloadRef.current = null;
         setAmount("");
         setDescription("");
         setCategoryId("");

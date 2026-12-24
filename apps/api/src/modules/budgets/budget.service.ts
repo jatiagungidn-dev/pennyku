@@ -21,7 +21,9 @@ export const budgetService = {
     const parsed = createBudgetSchema.safeParse(input);
 
     if (!parsed.success) {
-      throw new AppError("Invalid budget data", 400);
+      throw new AppError("Invalid budget data", 400, true, {
+        detail: parsed.error.issues,
+      });
     }
 
     const data = parsed.data;
@@ -45,17 +47,35 @@ export const budgetService = {
       data.year,
     );
 
-    if (!existingBudget) {
+    if (existingBudget) {
       throw new AppError(
         "Budget already exists for this category and period",
         409,
       );
     }
 
-    const budget = await budgetRepository.create(userId, data);
+    let budget;
+
+    try {
+      budget = await budgetRepository.create(userId, data);
+    } catch (err) {
+      if (
+        typeof err === "object" &&
+        err !== null &&
+        "code" in err &&
+        err.code === "23505"
+      ) {
+        throw new AppError(
+          "Budget already exists for this category and period",
+          409,
+        );
+      }
+
+      throw err;
+    }
 
     if (!budget) {
-      throw new AppError("Failed to crete budget", 500);
+      throw new AppError("Failed to create budget", 500);
     }
 
     return budget;

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { authClient } from "./lib/auth-client";
+import { getApiErrorMessage } from "./lib/api";
 import {
   getTransactions,
   type TransactionSummary,
@@ -66,9 +67,7 @@ export default function App() {
       setPagination(transactionData.pagination);
       setSummary(transactionData.summary);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal memuat data dashboard.",
-      );
+      setError(getApiErrorMessage(err));
     } finally {
       setIsDashboardDataLoading(false);
     }
@@ -82,7 +81,7 @@ export default function App() {
       setPagination(transactionData.pagination);
       setSummary(transactionData.summary);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal memuat transaksi.");
+      setError(getApiErrorMessage(err));
     }
   }
 
@@ -98,9 +97,7 @@ export default function App() {
       setPagination(transactionData.pagination);
       setSummary(transactionData.summary);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Gagal memuat ulang transaksi",
-      );
+      setError(getApiErrorMessage(err));
     }
   }
 
@@ -121,9 +118,7 @@ export default function App() {
         setSummary(transactionData.summary);
       } catch (err) {
         if (!ignore) {
-          setError(
-            err instanceof Error ? err.message : "Gagal memuat data dashboard.",
-          );
+          setError(getApiErrorMessage(err));
         }
       } finally {
         if (!ignore) {

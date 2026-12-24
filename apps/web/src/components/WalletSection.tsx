@@ -40,14 +40,15 @@ export default function WalletSection({
   const [type, setType] = useState<WalletType>("cash");
   const [balance, setBalance] = useState("0");
 
+  const [editName, setEditName] = useState("");
+  const [editType, setEditType] = useState<WalletType>("cash");
+
   async function handleRefresh() {
     setIsRefreshing(true);
     try {
       await onRefreshWallets();
     } catch (err) {
-      onError(
-        err instanceof Error ? err.message : "Gagal menyinkronkan data wallet.",
-      );
+      onError(getApiErrorMessage(err));
     } finally {
       setIsRefreshing(false);
     }
@@ -88,7 +89,7 @@ export default function WalletSection({
       setShowForm(false);
       onSuccess("Wallet berhasil dibuat!");
     } catch (err) {
-      onError(err instanceof Error ? err.message : "Gagal membuat wallet.");
+      onError(getApiErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -104,17 +105,20 @@ export default function WalletSection({
     onSuccess("");
 
     try {
-      await updateWallet(walletToEdit.id, { name: name.trim(), type });
+      await updateWallet(walletToEdit.id, {
+        name: editName.trim(),
+        type: editType,
+      });
 
       await onRefreshWallets();
 
       setWalletToEdit(null);
-      setName("");
-      setType("cash");
+      setEditName("");
+      setEditType("cash");
 
       onSuccess("Wallet berhasil diperbarui!");
     } catch (err) {
-      onError(err instanceof Error ? err.message : "Gagal memperbarui wallet");
+      onError(getApiErrorMessage(err));
     } finally {
       setSaving(false);
     }
@@ -122,8 +126,8 @@ export default function WalletSection({
 
   function handleEditClick(wallet: Wallet) {
     setWalletToEdit(wallet);
-    setName(wallet.name);
-    setType(wallet.type);
+    setEditName(wallet.name);
+    setEditType(wallet.type);
 
     setShowForm(false);
     onError("");
@@ -162,7 +166,13 @@ export default function WalletSection({
         <button
           className="primary-button"
           onClick={() => {
-            setShowForm((current) => !current);
+            setShowForm((current) => {
+              const next = !current;
+              if (next) {
+                setWalletToEdit(null);
+              }
+              return next;
+            });
             onError("");
             onSuccess("");
           }}
@@ -229,8 +239,8 @@ export default function WalletSection({
             <label htmlFor="edit-wallet-name">Wallet name</label>
             <input
               id="edit-wallet-name"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              value={editName}
+              onChange={(event) => setEditName(event.target.value)}
               placeholder="Dompet utama"
               maxLength={100}
               required
@@ -241,8 +251,10 @@ export default function WalletSection({
             <label htmlFor="edit-wallet-type">Wallet type</label>
             <select
               id="edit-wallet-type"
-              value={type}
-              onChange={(event) => setType(event.target.value as WalletType)}
+              value={editType}
+              onChange={(event) =>
+                setEditType(event.target.value as WalletType)
+              }
             >
               <option value="cash">Cash</option>
               <option value="bank">Bank</option>
@@ -257,8 +269,8 @@ export default function WalletSection({
               className="secondary-button"
               onClick={() => {
                 setWalletToEdit(null);
-                setName("");
-                setType("cash");
+                setEditName("");
+                setEditType("cash");
                 onError("");
               }}
               disabled={saving}

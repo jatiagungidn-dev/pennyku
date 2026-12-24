@@ -26,11 +26,11 @@ export const budgetRepository = {
             c.color AS category_color,
             b.amount,
             COALESCE(SUM(t.amount), 0)::text AS spent,
-            (b.amount - COALESCE(SUM(t.amount), 0))::text AS remaining
+            (b.amount - COALESCE(SUM(t.amount), 0))::text AS remaining,
             b.month,
             b.year,
             b.created_at,
-            b.updated_at,
+            b.updated_at
         FROM budgets b
         JOIN categories c ON c.id = b.category_id
         LEFT JOIN transactions t 
@@ -42,7 +42,7 @@ export const budgetRepository = {
             )
             AND EXISTS (
                 SELECT 1
-                FROM wallets
+                FROM wallets w
                 WHERE w.id = t.wallet_id AND w.user_id = b.user_id
             )
         WHERE b.user_id = $1 AND b.month = $2 AND b.year = $3
@@ -55,8 +55,8 @@ export const budgetRepository = {
             b.amount,
             b.month,
             b.year,
-            b.creaed_at,
-            b.updated_at,
+            b.created_at,
+            b.updated_at
         ORDER BY c.name
     `,
       [userId, month, year],

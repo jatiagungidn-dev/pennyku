@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
+import { z } from "zod";
 import { walletService } from "./wallet.service.js";
 import { AppError } from "../../errors/AppError.js";
-import { walletRepository } from "./wallet.repository.js";
 
 export const getWallets: RequestHandler = async (req, res) => {
   const userId = req.auth!.userId;
@@ -22,10 +22,6 @@ export const createWallet: RequestHandler = async (req, res) => {
 
   const wallet = await walletService.create(userId, req.body);
 
-  if (!wallet) {
-    req.log.warn({ userId }, "Creating wallet failed: Invalid wallet data");
-  }
-
   req.log.info({ userId }, "Wallet created successfully");
 
   res.status(201).json({ data: wallet });
@@ -35,8 +31,8 @@ export const updateWallet: RequestHandler = async (req, res) => {
   const userId = req.auth!.userId;
   const { id } = req.params;
 
-  if (typeof id !== "string" || !id) {
-    throw new AppError("Invalid Wallet ID", 400);
+  if (typeof id !== "string" || !z.uuid().safeParse(id).success) {
+    throw new AppError("Invalid wallet ID", 400);
   }
 
   req.log.debug({ userId, walletId: id }, "Updating wallet...");
@@ -54,7 +50,7 @@ export const walletDelete: RequestHandler = async (req, res) => {
 
   req.log.debug({ userId, walletId: id }, "Deleting wallet...");
 
-  if (!id || typeof id !== "string") {
+  if (typeof id !== "string" || !z.uuid().safeParse(id).success) {
     req.log.warn(
       { userId, walletId: id },
       "Deleting wallet failed: Invalid wallet ID",
@@ -76,5 +72,5 @@ export const walletDelete: RequestHandler = async (req, res) => {
 
   req.log.info({ userId, walletId: id }, "Wallet deleted successfully");
 
-  res.status(200).json({ data: wallet.id });
+  res.status(200).json({ data: wallet });
 };

@@ -10,4 +10,4 @@ repomix-output.xml
 AGENTS.md
 AGENT.md
 .vercel
-.env*
+*.tsbuildinfo
