@@ -11,7 +11,9 @@ export const categoryService = {
     const parsed = createCategorySchema.safeParse(input);
 
     if (!parsed.success) {
-      throw new AppError("Invalid category data", 400);
+      throw new AppError("Invalid category data", 400, true, {
+        detail: parsed.error.issues,
+      });
     }
 
     const category = await categoryRepository.postCategory(userId, parsed.data);

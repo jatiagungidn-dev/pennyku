@@ -1,4 +1,5 @@
 import type { RequestHandler } from "express";
+import { z } from "zod";
 import { AppError } from "../../errors/AppError.js";
 import { createTransactionSchema } from "./transaction.schema.js";
 import { transactionService } from "./transaction.service.js";
@@ -59,16 +60,13 @@ export const createTransaction: RequestHandler = async (req, res) => {
     parsed.data,
   );
 
-  req.log.info(
-    { userId, data: result.body, idempotencyKey: idempotencyKey },
-    "Transaction created successfully",
-  );
-
   res.setHeader("Idempotency-Replayed", String(result.replayed));
 
   req.log.info(
-    { userId, idempotencyKey: idempotencyKey },
-    "Idempotency-Replayed",
+    { userId, idempotencyKey, replayed: result.replayed },
+    result.replayed
+      ? "Transaction replayed from idempotency key"
+      : "Transaction created successfully",
   );
 
   return res.status(result.status).json(result.body);
@@ -78,7 +76,7 @@ export const updateTransaction: RequestHandler = async (req, res) => {
   const userId = req.auth!.userId;
   const id = req.params.id;
 
-  if (typeof id !== "string" || !id) {
+  if (typeof id !== "string" || !z.uuid().safeParse(id).success) {
     throw new AppError("Invalid transaction ID", 400);
   }
 
@@ -87,7 +85,7 @@ export const updateTransaction: RequestHandler = async (req, res) => {
   const transaction = await transactionService.update(userId, id, req.body);
 
   req.log.info(
-    { userId, transactionId: id, data: transaction },
+    { userId, transactionId: id },
     "Update transaction successfully",
   );
 
@@ -98,7 +96,7 @@ export const deleteTransaction: RequestHandler = async (req, res) => {
   const userId = req.auth!.userId;
   const id = req.params.id;
 
-  if (typeof id !== "string" || !id) {
+  if (typeof id !== "string" || !z.uuid().safeParse(id).success) {
     throw new AppError("Invalid transaction ID", 400);
   }
 
@@ -111,5 +109,5 @@ export const deleteTransaction: RequestHandler = async (req, res) => {
     "Deleting transaction successfully",
   );
 
-  res.status(200).json(transaction);
+  res.status(200).json({ data: transaction });
 };

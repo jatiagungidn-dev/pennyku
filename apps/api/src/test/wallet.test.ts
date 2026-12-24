@@ -307,7 +307,7 @@ describe("DELETE /api/wallets/:id", () => {
     const response = await request(app).delete(`/api/wallets/${walletId}`);
 
     expect(response.status).toBe(200);
-    expect(response.body).toEqual({ data: walletId });
+    expect(response.body).toEqual({ data: { id: walletId } });
 
     const result = await pool.query(
       "SELECT id FROM wallets WHERE id = $1 AND user_id = $2",

@@ -23,7 +23,9 @@ export const walletService = {
     const parsed = createWalletSchema.safeParse(input);
 
     if (!parsed.success) {
-      throw new AppError("Invalid wallet data", 400);
+      throw new AppError("Invalid wallet data", 400, true, {
+        detail: parsed.error.issues,
+      });
     }
 
     const data = parsed.data;
@@ -51,7 +53,9 @@ export const walletService = {
     const parsed = updateWalletSchema.safeParse(input);
 
     if (!parsed.success) {
-      throw new AppError("Invalid wallet data", 400);
+      throw new AppError("Invalid wallet data", 400, true, {
+        detail: parsed.error.issues,
+      });
     }
 
     const updates = parsed.data;
@@ -150,7 +154,7 @@ export const walletService = {
       return wallet;
     } catch (err) {
       try {
-        client.query("ROLLBACK");
+        await client.query("ROLLBACK");
       } catch (rollbackError: unknown) {
         console.error("Failed to rollback deletion:", rollbackError);
       }
