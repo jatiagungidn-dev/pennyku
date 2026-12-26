@@ -147,11 +147,11 @@ export default function WalletSection({
       await onRefreshWallets();
 
       onSuccess(`Wallet "${walletToDelete.name}" berhasil dihapus.`);
-      setWalletToDelete(null);
     } catch (err) {
       onError(getApiErrorMessage(err));
     } finally {
       setDeletingWalletId(null);
+      setWalletToDelete(null);
     }
   }
 

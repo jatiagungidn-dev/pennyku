@@ -128,6 +128,7 @@ Buat file `apps/api/.env` untuk backend:
 DATABASE_URL=your_postgresql_connection_string
 NEON_AUTH_JWKS_URL=your_neon_auth_jwks_url
 NEON_AUTH_ISSUER=your_neon_auth_issuer
+CORS_ORIGIN=http://localhost:5173
 PORT=3000
 NODE_ENV=development
 ```
@@ -274,3 +275,15 @@ PennyKu juga menjadi project praktik untuk mempelajari dan menerapkan beberapa k
 ---
 
 **Dibangun menggunakan Node.js, Express, TypeScript, dan PostgreSQL.**
+
+## Roadmap & Active Development
+
+- [x] Authentication (Neon Auth + JWT verification)
+- [x] Wallet & Transaction Management (with Idempotency & Concurrency Control)
+- [x] Category Management (Default & Custom)
+- [ ] **Budget Management (In Progress)**
+  - [x] Database migration & schema (`budgets` table)
+  - [x] Backend API `GET /api/budgets` (with spent & remaining calculation) & `POST /api/budgets`
+  - [x] API integration tests
+  - [ ] Backend API `PATCH /api/budgets/:id` & `DELETE /api/budgets/:id`
+  - [ ] Frontend UI for Budget tracking & alerts

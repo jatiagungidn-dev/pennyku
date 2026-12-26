@@ -61,15 +61,6 @@ export const walletDelete: RequestHandler = async (req, res) => {
 
   const wallet = await walletService.delete(id, userId);
 
-  if (!wallet) {
-    req.log.warn(
-      { userId, walletId: id },
-      "Deleting wallet failed: Wallet not found",
-    );
-
-    throw new AppError("Wallet not found", 404);
-  }
-
   req.log.info({ userId, walletId: id }, "Wallet deleted successfully");
 
   res.status(200).json({ data: wallet });

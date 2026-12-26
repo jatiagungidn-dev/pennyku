@@ -8,7 +8,7 @@ export const createBudgetSchema = z.object({
     .positive("Budget amount must be greater than zero")
     .max(99_999_999_999_999),
   month: z.coerce.number().int().min(1).max(12),
-  year: z.coerce.number().int().min(2000),
+  year: z.coerce.number().int().min(2000).max(32767),
 });
 
 export const updateBudgetSchema = z.object({
@@ -21,9 +21,9 @@ export const updateBudgetSchema = z.object({
 
 export const budgetPeriodSchema = z.object({
   month: z.coerce.number().int().min(1).max(12),
-  year: z.coerce.number().int().min(2000),
+  year: z.coerce.number().int().min(2000).max(32767),
 });
 
-export type createBudgetInput = z.infer<typeof createBudgetSchema>;
-export type updateBudgetInput = z.infer<typeof updateBudgetSchema>;
-export type budgetPeriodInput = z.infer<typeof budgetPeriodSchema>;
+export type CreateBudgetInput = z.infer<typeof createBudgetSchema>;
+export type UpdateBudgetInput = z.infer<typeof updateBudgetSchema>;
+export type BudgetPeriodInput = z.infer<typeof budgetPeriodSchema>;

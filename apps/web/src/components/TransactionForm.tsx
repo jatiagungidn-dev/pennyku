@@ -349,7 +349,7 @@ export default function TransactionForm({
       )}
 
       {formError && (
-        <div className="form-message-error" role="alert">
+        <div className="form-message error" role="alert">
           {formError}
         </div>
       )}

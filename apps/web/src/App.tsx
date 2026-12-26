@@ -15,6 +15,19 @@ import OverviewSection from "./components/OverviewSection";
 import WalletSection from "./components/WalletSection";
 import TransactionSection from "./components/TransactionSection";
 
+const EMPTY_PAGINATION: TransactionPagination = {
+  page: 1,
+  limit: 10,
+  total: 0,
+  totalPages: 0,
+};
+
+const EMPTY_SUMMARY: TransactionSummary = {
+  totalIncome: "0",
+  totalExpense: "0",
+  totalTransactions: 0,
+};
+
 export default function App() {
   const session = authClient.useSession();
 
@@ -24,22 +37,17 @@ export default function App() {
   const [activeNav, setActiveNav] = useState("Overview");
   const [wallets, setWallets] = useState<Wallet[]>([]);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [pagination, setPagination] = useState<TransactionPagination>({
-    page: 1,
-    limit: 10,
-    total: 0,
-    totalPages: 0,
-  });
-  const [summary, setSummary] = useState<TransactionSummary>({
-    totalIncome: "0",
-    totalExpense: "0",
-    totalTransactions: 0,
-  });
+  const [pagination, setPagination] =
+    useState<TransactionPagination>(EMPTY_PAGINATION);
+  const [summary, setSummary] = useState<TransactionSummary>(EMPTY_SUMMARY);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [isDashboardDataLoading, setIsDashboardDataLoading] = useState(true);
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null);
 
-  const isAuthenticated = Boolean(session.data?.user);
+  const currentUserId = session.data?.user?.id ?? null;
+  const isCurrentUserDataReady =
+    currentUserId !== null && loadedUserId === currentUserId;
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -66,6 +74,7 @@ export default function App() {
       setTransactions(transactionData.data);
       setPagination(transactionData.pagination);
       setSummary(transactionData.summary);
+      setLoadedUserId(currentUserId);
     } catch (err) {
       setError(getApiErrorMessage(err));
     } finally {
@@ -85,12 +94,29 @@ export default function App() {
     }
   }
 
-  async function handleTransactionSaved() {
+  async function handleTransactionSaved(
+    _transaction: Transaction,
+    options?: { preservePage?: boolean },
+  ) {
     try {
-      const [walletData, transactionData] = await Promise.all([
+      const targetPage = options?.preservePage ? pagination.page : 1;
+      const [walletData, initialTransactionData] = await Promise.all([
         getWallets(),
-        getTransactions(1, pagination.limit),
+        getTransactions(targetPage, pagination.limit),
       ]);
+
+      let transactionData = initialTransactionData;
+
+      if (
+        transactionData.data.length === 0 &&
+        targetPage > 1 &&
+        transactionData.pagination.totalPages > 0
+      ) {
+        transactionData = await getTransactions(
+          transactionData.pagination.totalPages,
+          pagination.limit,
+        );
+      }
 
       setWallets(walletData);
       setTransactions(transactionData.data);
@@ -102,7 +128,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!currentUserId) return;
 
     let ignore = false;
 
@@ -116,9 +142,11 @@ export default function App() {
         setTransactions(transactionData.data);
         setPagination(transactionData.pagination);
         setSummary(transactionData.summary);
+        setLoadedUserId(currentUserId);
       } catch (err) {
         if (!ignore) {
           setError(getApiErrorMessage(err));
+          setLoadedUserId(currentUserId);
         }
       } finally {
         if (!ignore) {
@@ -132,7 +160,7 @@ export default function App() {
     return () => {
       ignore = true;
     };
-  }, [isAuthenticated]);
+  }, [currentUserId]);
 
   function handleNavChange(newNav: string) {
     setActiveNav(newNav);
@@ -158,6 +186,14 @@ export default function App() {
     email: session.data.user.email,
   };
 
+  const visibleWallets = isCurrentUserDataReady ? wallets : [];
+  const visibleTransactions = isCurrentUserDataReady ? transactions : [];
+  const visiblePagination = isCurrentUserDataReady
+    ? pagination
+    : EMPTY_PAGINATION;
+  const visibleSummary = isCurrentUserDataReady ? summary : EMPTY_SUMMARY;
+  const visibleLoading = !isCurrentUserDataReady || isDashboardDataLoading;
+
   return (
     <main className="dashboard">
       <DashboardSidebar
@@ -165,6 +201,15 @@ export default function App() {
         activeNav={activeNav}
         onNavChange={handleNavChange}
         onLogout={() => {
+          setWallets([]);
+          setTransactions([]);
+          setPagination(EMPTY_PAGINATION);
+          setSummary(EMPTY_SUMMARY);
+          setLoadedUserId(null);
+          setIsDashboardDataLoading(true);
+          setError("");
+          setSuccess("");
+          setActiveNav("Overview");
           void authClient.signOut();
         }}
       />
@@ -193,16 +238,16 @@ export default function App() {
 
         {activeNav === "Overview" && (
           <OverviewSection
-            wallets={wallets}
-            transactions={transactions}
-            summary={summary}
-            loading={isDashboardDataLoading}
+            wallets={visibleWallets}
+            transactions={visibleTransactions}
+            summary={visibleSummary}
+            loading={visibleLoading}
           />
         )}
 
         {activeNav === "Wallets" && (
           <WalletSection
-            wallets={wallets}
+            wallets={visibleWallets}
             onRefreshWallets={loadDashboardData}
             onError={setError}
             onSuccess={setSuccess}
@@ -211,9 +256,9 @@ export default function App() {
 
         {activeNav === "Transactions" && (
           <TransactionSection
-            wallets={wallets}
-            transactions={transactions}
-            pagination={pagination}
+            wallets={visibleWallets}
+            transactions={visibleTransactions}
+            pagination={visiblePagination}
             onPageChange={handlePageChange}
             onTransactionSaved={handleTransactionSaved}
             onError={setError}

@@ -1,4 +1,4 @@
-import { pool } from "../src/config/db";
+import { pool } from "../src/config/db.js";
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -35,7 +35,7 @@ async function migrate() {
       const sql = readFileSync(path.join(migrationDir, file), "utf-8");
 
       await client.query("BEGIN");
-      console.log(`Appliying ${file}`);
+      console.log(`Applying ${file}`);
 
       try {
         await client.query(sql);
@@ -55,6 +55,7 @@ async function migrate() {
     console.log("Database migrations completed");
   } finally {
     client.release();
+    await pool.end();
   }
 }
 

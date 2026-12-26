@@ -67,6 +67,12 @@ export default function CategoryForm({
             id="category-name"
             value={name}
             onChange={(event) => setName(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.preventDefault();
+                void handleCreate();
+              }
+            }}
             maxLength={100}
             placeholder={
               type === "income" ? "Contoh: Freelance" : "Contoh: Kopi"

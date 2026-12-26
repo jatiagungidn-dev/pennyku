@@ -15,7 +15,10 @@ type TransactionSectionProps = {
   transactions: Transaction[];
   pagination: TransactionPagination;
   onPageChange: (page: number) => void;
-  onTransactionSaved: (transaction: Transaction) => void;
+  onTransactionSaved: (
+    transaction: Transaction,
+    options?: { preservePage?: boolean },
+  ) => void | Promise<void>;
   onError: (message: string) => void;
   onSuccess: (message: string) => void;
 };
@@ -45,7 +48,7 @@ export default function TransactionSection({
     try {
       await deleteTransaction(transactionToDelete.id);
 
-      await onTransactionSaved(transactionToDelete);
+      await onTransactionSaved(transactionToDelete, { preservePage: true });
 
       setTransactionToDelete(null);
       onSuccess("Transaksi berhasil dihapus.");
@@ -70,7 +73,9 @@ export default function TransactionSection({
         wallets={wallets}
         initialTransaction={editingTransaction}
         onTransactionSaved={(saved) => {
-          onTransactionSaved(saved);
+          void onTransactionSaved(saved, {
+            preservePage: Boolean(editingTransaction),
+          });
           setEditingTransaction(null);
         }}
         onError={onError}

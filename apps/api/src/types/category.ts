@@ -4,10 +4,10 @@ export interface Category {
   id: string;
   name: string;
   type: CategoryType;
-  icon: string;
-  color: string;
-  created_at: string;
-  updated_at: string;
+  icon: string | null;
+  color: string | null;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface CreateCategoryPayload {

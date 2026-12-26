@@ -18,3 +18,12 @@ export class AppError extends Error {
     Error.captureStackTrace(this, this.constructor);
   }
 }
+
+export class NotFoundError extends AppError {
+  constructor(
+    message = "Resource not found",
+    details?: Record<string, unknown>,
+  ) {
+    super(message, 404, true, details);
+  }
+}

@@ -31,6 +31,10 @@ interface WalletResponse {
   data: Wallet;
 }
 
+interface UpdatedWalletResponse {
+  data: Omit<Wallet, "current_balance">;
+}
+
 export async function getWallets(): Promise<Wallet[]> {
   const response = await api.get<WalletListResponse>("/api/wallets");
 
@@ -46,8 +50,11 @@ export async function createWallet(input: CreateWalletInput): Promise<Wallet> {
 export async function updateWallet(
   id: string,
   input: UpdateWalletInput,
-): Promise<Wallet> {
-  const response = await api.patch<WalletResponse>(`/api/wallets/${id}`, input);
+): Promise<Omit<Wallet, "current_balance">> {
+  const response = await api.patch<UpdatedWalletResponse>(
+    `/api/wallets/${id}`,
+    input,
+  );
 
   return response.data.data;
 }

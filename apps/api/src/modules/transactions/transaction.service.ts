@@ -9,6 +9,16 @@ import {
   type CreateTransactionInput,
 } from "./transaction.schema.js";
 
+function formatDateValue(value: Date | string): string {
+  if (!(value instanceof Date)) return value;
+
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, "0");
+  const day = String(value.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
+
 export const transactionService = {
   async getAll(userId: string, query: unknown) {
     const parsed = paginationSchema.safeParse(query);
@@ -271,9 +281,7 @@ export const transactionService = {
 
         transaction_date:
           updates.transaction_date ??
-          (existing.transaction_date instanceof Date
-            ? existing.transaction_date.toISOString().slice(0, 10)
-            : existing.transaction_date),
+          formatDateValue(existing.transaction_date),
       };
 
       const validated = createTransactionSchema.safeParse(mergedData);
